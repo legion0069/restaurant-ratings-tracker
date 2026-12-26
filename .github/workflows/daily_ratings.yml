@@ -7,7 +7,7 @@ permissions:
   contents: write
 
 jobs:
-  track-and-mail:
+  track-ratings:
     runs-on: ubuntu-latest
 
     steps:
@@ -24,16 +24,12 @@ jobs:
         run: |
           pip install -r requirements.txt
 
-      - name: Run Ratings Tracker and Mailer
+      - name: Run Ratings Tracker (No Email)
         env:
-          SMTP_HOST: ${{ secrets.SMTP_HOST || 'smtp.gmail.com' }}
-          SMTP_PORT: ${{ secrets.SMTP_PORT || '587' }}
-          SMTP_USER: ${{ secrets.SMTP_USER }}
-          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
-          EMAIL_RECIPIENT: ${{ secrets.EMAIL_RECIPIENT || 'vsaiteja@isthara.com' }}
+          EMAIL_ENABLED: 'false'
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
         run: |
-          python main.py --run-now
+          python main.py --dry-run
 
       - name: Commit and Push Updated Excel Sheet
         run: |

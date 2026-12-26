@@ -5,7 +5,7 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.mime.application import MIMEApplication
 from pathlib import Path
-from config import SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, EMAIL_RECIPIENT
+from config import EMAIL_ENABLED, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, EMAIL_RECIPIENT
 
 def generate_html_table(rows_data, recipient=None):
     """
@@ -182,6 +182,10 @@ def send_ratings_email(rows_data, excel_path, recipient=None):
     """
     Sends the HTML summary email with the Excel attachment to one or multiple recipients.
     """
+    if not EMAIL_ENABLED:
+        print("[Email Disabled] Email notifications are disabled; no email sent.")
+        return False
+
     recipient_str = recipient or EMAIL_RECIPIENT
     recipient_list = [e.strip() for e in re.split(r"[,;]+", recipient_str) if e.strip()]
     to_header = ", ".join(recipient_list)

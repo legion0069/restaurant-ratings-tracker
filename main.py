@@ -6,7 +6,7 @@ from datetime import datetime
 from scraper import fetch_all_ratings
 from excel_manager import update_excel_with_ratings, get_tracking_date_label
 from email_notifier import send_ratings_email
-from config import SCHEDULE_TIME, EMAIL_RECIPIENT
+from config import SCHEDULE_TIME, EMAIL_RECIPIENT, EMAIL_ENABLED
 
 def execute_daily_job(dry_run=False, target_date=None):
     """
@@ -25,9 +25,10 @@ def execute_daily_job(dry_run=False, target_date=None):
         rows_data, excel_path = update_excel_with_ratings(ratings, custom_date_str=report_date)
         print(f"[{timestamp}] Excel updated with record for '{report_date}' ({len(rows_data)} total days tracked).")
 
-        # Step 3: Dispatch Email
-        if dry_run:
-            print(f"[{timestamp}] Dry run complete. Excel saved at {excel_path}. Email skipped.")
+        # Step 3: Dispatch Email (skipped when dry_run or email is disabled)
+        if dry_run or not EMAIL_ENABLED:
+            reason = "dry run" if dry_run else "email disabled"
+            print(f"[{timestamp}] Excel saved at {excel_path}. Email skipped ({reason}).")
         else:
             success = send_ratings_email(rows_data, excel_path)
             if success:
@@ -47,7 +48,7 @@ def run_scheduler():
     print(" Restaurant Ratings Automation Scheduler Active")
     print("==================================================")
     print(f"• Scheduled Time: Every day at {SCHEDULE_TIME} (Local System Time)")
-    print(f"• Recipient: {EMAIL_RECIPIENT}")
+    print(f"• Email Notifications: {'Enabled (' + EMAIL_RECIPIENT + ')' if EMAIL_ENABLED else 'Disabled'}")
     print("• Press Ctrl+C to stop scheduler.\n")
 
     # Schedule the job
